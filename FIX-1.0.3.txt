@@ -1,0 +1,21 @@
+MikroIDE 1.0.3 — ComboBox visibility and theme fix
+
+Problem
+-------
+ComboBox controls used the default WPF popup/item rendering with a fixed dark foreground and pale field background. In the dark theme this produced inconsistent contrast, and the dropdown option list did not have a dedicated theme-aware item style.
+
+Fix
+---
+- Added a custom ComboBox control template with an explicit selected-value presenter, arrow indicator, focus/hover border, and dropdown popup.
+- Added a dedicated ComboBoxItem template with readable foreground, clear hover state, and high-contrast selected state.
+- Added separate theme resources for the closed field, popup, hover, selection background, and selection foreground.
+- Updated ThemeService so switching between Dark and Light updates all ComboBox colors immediately.
+- Bumped application and installer version to 1.0.3.
+
+Validation
+----------
+XAML/XML well-formedness and resource-key consistency were checked. A native WPF build and visual check still need to be run on Windows.
+
+Build
+-----
+Run BUILD-MikroIDE.bat on Windows 10/11 x64 with the .NET 10 SDK installed.

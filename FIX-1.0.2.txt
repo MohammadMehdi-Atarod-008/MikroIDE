@@ -1,0 +1,22 @@
+MikroIDE 1.0.2 — Compile fix
+
+Root cause
+----------
+The WPF temporary compilation project did not expose System.IO types through
+implicit global usings. The resulting errors affected Path, File, Directory,
+FileInfo, SearchOption, DirectoryNotFoundException, and StreamReader.
+
+Fix
+---
+Added explicit `using System.IO;` directives to every affected C# source file
+and to the smoke-test program. The `?[]` argument-array errors in
+ArduinoCliService were cascading type-resolution errors caused by the missing
+System.IO symbols.
+
+Also updated the displayed, assembly, and installer version to 1.0.2.
+
+Build
+-----
+Run BUILD-MikroIDE.bat on Windows 10/11 x64 with .NET 10 SDK installed.
+The WPF build and hardware upload must be verified on a Windows machine; this
+source package was statically checked in the current environment only.

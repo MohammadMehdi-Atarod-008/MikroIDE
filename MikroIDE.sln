@@ -1,0 +1,24 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MikroIDE", "src\MikroIDE\MikroIDE.csproj", "{2BDA5638-7FA0-4D7B-8B81-5CB88D4A55C9}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MikroIDE.SmokeTests", "tests\MikroIDE.SmokeTests.csproj", "{6F08AFC3-1B4D-44B6-9A21-9B9B68BEB6A5}"
+EndProject
+Global
+    GlobalSection(SolutionConfigurationPlatforms) = preSolution
+        Debug|x64 = Debug|x64
+        Release|x64 = Release|x64
+    EndGlobalSection
+    GlobalSection(ProjectConfigurationPlatforms) = postSolution
+        {2BDA5638-7FA0-4D7B-8B81-5CB88D4A55C9}.Debug|x64.ActiveCfg = Debug|x64
+        {2BDA5638-7FA0-4D7B-8B81-5CB88D4A55C9}.Debug|x64.Build.0 = Debug|x64
+        {2BDA5638-7FA0-4D7B-8B81-5CB88D4A55C9}.Release|x64.ActiveCfg = Release|x64
+        {2BDA5638-7FA0-4D7B-8B81-5CB88D4A55C9}.Release|x64.Build.0 = Release|x64
+        {6F08AFC3-1B4D-44B6-9A21-9B9B68BEB6A5}.Debug|x64.ActiveCfg = Debug|x64
+        {6F08AFC3-1B4D-44B6-9A21-9B9B68BEB6A5}.Debug|x64.Build.0 = Debug|x64
+        {6F08AFC3-1B4D-44B6-9A21-9B9B68BEB6A5}.Release|x64.ActiveCfg = Release|x64
+        {6F08AFC3-1B4D-44B6-9A21-9B9B68BEB6A5}.Release|x64.Build.0 = Release|x64
+    EndGlobalSection
+EndGlobal

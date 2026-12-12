@@ -1,0 +1,169 @@
+<Window x:Class="MikroIDE.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:services="clr-namespace:MikroIDE.Services"
+        xmlns:editor="clr-namespace:ICSharpCode.AvalonEdit;assembly=ICSharpCode.AvalonEdit"
+        xmlns:local="clr-namespace:MikroIDE.Controls"
+        Title="MikroIDE" Icon="pack://application:,,,/Assets/MikroIDE.ico" Width="1440" Height="900" MinWidth="1000" MinHeight="650"
+        WindowState="Maximized" WindowStartupLocation="CenterScreen" FlowDirection="{Binding UiFlowDirection}">
+    <Window.Resources>
+    </Window.Resources>
+    <Grid Background="{DynamicResource AppBackground}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="58" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="28" />
+        </Grid.RowDefinitions>
+        <!-- Top application bar -->
+        <Border Grid.Row="0" Background="{DynamicResource PanelBackground}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
+            <DockPanel LastChildFill="False" Margin="12,0">
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center" FlowDirection="LeftToRight">
+                    <Image Source="pack://application:,,,/Assets/MikroIDE.png" Width="34" Height="34" Stretch="Uniform" Margin="0,0,9,0" />
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="MikroIDE" FontWeight="Bold" FontSize="16" Foreground="{DynamicResource PrimaryText}" />
+                        <TextBlock Text="Embedded C / C++" FontSize="10" Foreground="{DynamicResource SecondaryText}" />
+                    </StackPanel>
+                    <Border Width="1" Height="28" Background="{DynamicResource BorderBrush}" Margin="14,0" />
+                    <Button Content="{Binding [NewProject], Source={x:Static services:LocalizationService.Instance}}" Command="{Binding NewProjectCommand}" />
+                    <Button Content="{Binding [OpenProject], Source={x:Static services:LocalizationService.Instance}}" Command="{Binding OpenProjectCommand}" />
+                    <Button Content="{Binding [OpenFile], Source={x:Static services:LocalizationService.Instance}}" Command="{Binding OpenFileCommand}" />
+                    <Button Content="{Binding [Save], Source={x:Static services:LocalizationService.Instance}}" Command="{Binding SaveCommand}" />
+                    <Button Content="{Binding [SaveAll], Source={x:Static services:LocalizationService.Instance}}" Command="{Binding SaveAllCommand}" />
+                    <Button Content="{Binding [Verify], Source={x:Static services:LocalizationService.Instance}}" Command="{Binding VerifyCommand}" Background="#17483F" />
+                    <Button Content="{Binding [Upload], Source={x:Static services:LocalizationService.Instance}}" Command="{Binding UploadCommand}" Background="#17483F" />
+                    <Button Content="{Binding [Libraries], Source={x:Static services:LocalizationService.Instance}}" Click="Libraries_Click" />
+                    <Button Content="{Binding [Tools], Source={x:Static services:LocalizationService.Instance}}" Click="Tools_Click" />
+                    <Button Content="{Binding [Settings], Source={x:Static services:LocalizationService.Instance}}" Click="Settings_Click" />
+                </StackPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" FlowDirection="LeftToRight">
+                    <TextBlock Text="{Binding [Board], Source={x:Static services:LocalizationService.Instance}}" Foreground="{DynamicResource SecondaryText}" VerticalAlignment="Center" Margin="4,0" />
+                    <ComboBox Width="174" ItemsSource="{Binding Boards}" SelectedItem="{Binding SelectedBoard}" DisplayMemberPath="Name" />
+                    <TextBlock Text="{Binding [Port], Source={x:Static services:LocalizationService.Instance}}" Foreground="{DynamicResource SecondaryText}" VerticalAlignment="Center" Margin="8,0,3,0" />
+                    <ComboBox Width="90" ItemsSource="{Binding Ports}" SelectedItem="{Binding SelectedPort}" />
+                    <Button Content="↻" ToolTip="Refresh COM ports" Command="{Binding RefreshPortsCommand}" Padding="8,6" />
+                    <Button Content="FA / EN" ToolTip="Switch language" Command="{Binding ToggleLanguageCommand}" />
+                    <Button Content="◐" ToolTip="Switch theme" Command="{Binding ToggleThemeCommand}" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Main work area -->
+        <Grid Grid.Row="1" Margin="10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="245" MinWidth="190" />
+                <ColumnDefinition Width="5" />
+                <ColumnDefinition Width="*" MinWidth="420" />
+            </Grid.ColumnDefinitions>
+            <Border Grid.Column="0" Background="{DynamicResource PanelBackground}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="9" Padding="10">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top" Margin="2,0,2,10">
+                        <TextBlock Text="{Binding [ProjectExplorer], Source={x:Static services:LocalizationService.Instance}}" FontWeight="SemiBold" FontSize="14" />
+                        <TextBlock Text="{Binding ProjectName}" Foreground="{DynamicResource SecondaryText}" FontSize="11" Margin="0,4,0,0" />
+                    </StackPanel>
+                    <TreeView ItemsSource="{Binding ProjectTree}" SelectedItemChanged="ProjectTree_SelectedItemChanged">
+                        <TreeView.Resources>
+                            <HierarchicalDataTemplate DataType="{x:Type models:ProjectNode}" ItemsSource="{Binding Children}" xmlns:models="clr-namespace:MikroIDE.Models">
+                                <TextBlock Text="{Binding Name}" />
+                            </HierarchicalDataTemplate>
+                        </TreeView.Resources>
+                    </TreeView>
+                    <TextBlock DockPanel.Dock="Bottom" Text="MikroIDE • ESP8266 first" Foreground="{DynamicResource SecondaryText}" FontSize="10" Margin="2,10,0,0" />
+                </DockPanel>
+            </Border>
+            <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="Transparent" />
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" MinHeight="260" />
+                    <RowDefinition Height="5" />
+                    <RowDefinition Height="205" MinHeight="135" />
+                </Grid.RowDefinitions>
+                <Border Grid.Row="0" Background="{DynamicResource PanelBackground}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="9" ClipToBounds="True">
+                    <Grid>
+                        <Grid.RowDefinitions><RowDefinition Height="36" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                        <Border Background="{DynamicResource PanelAltBackground}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
+                            <DockPanel Margin="10,0">
+                                <TextBlock Text="{Binding [Project], Source={x:Static services:LocalizationService.Instance}}" VerticalAlignment="Center" FontWeight="SemiBold" />
+                                <TextBlock Text="  /  C / C++" VerticalAlignment="Center" Foreground="{DynamicResource SecondaryText}" />
+                                <TextBlock Text="LTR" DockPanel.Dock="Right" VerticalAlignment="Center" Foreground="{DynamicResource SecondaryText}" FontSize="10" />
+                            </DockPanel>
+                        </Border>
+                        <Grid Grid.Row="1">
+                            <TabControl ItemsSource="{Binding Documents}" SelectedItem="{Binding SelectedDocument}" Background="{DynamicResource PanelBackground}" BorderThickness="0">
+                                <TabControl.ItemTemplate>
+                                    <DataTemplate><TextBlock Text="{Binding DisplayTitle}" /></DataTemplate>
+                                </TabControl.ItemTemplate>
+                                <TabControl.ContentTemplate>
+                                    <DataTemplate>
+                                        <editor:TextEditor local:EditorBinding.Text="{Binding Content, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                           ShowLineNumbers="True" WordWrap="False" FontFamily="Cascadia Code, Consolas"
+                                                           FontSize="14" Padding="10" Foreground="{DynamicResource PrimaryText}" Background="{DynamicResource EditorBackground}"
+                                                           HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                                                           FlowDirection="LeftToRight" />
+                                    </DataTemplate>
+                                </TabControl.ContentTemplate>
+                            </TabControl>
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+                                <StackPanel.Style>
+                                    <Style TargetType="StackPanel">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Documents.Count}" Value="0"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </StackPanel.Style>
+                                <TextBlock Text="{Binding [Welcome], Source={x:Static services:LocalizationService.Instance}}" FontSize="22" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,8" />
+                                <TextBlock Text="{Binding [WelcomeHint], Source={x:Static services:LocalizationService.Instance}}" Foreground="{DynamicResource SecondaryText}" HorizontalAlignment="Center" />
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+                </Border>
+                <GridSplitter Grid.Row="1" Height="5" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="Transparent" />
+                <Border Grid.Row="2" Background="{DynamicResource PanelBackground}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="9" ClipToBounds="True">
+                    <TabControl Background="{DynamicResource PanelBackground}" BorderThickness="0">
+                        <TabItem Header="{Binding [Output], Source={x:Static services:LocalizationService.Instance}}">
+                            <Grid>
+                                <TextBox Text="{Binding OutputText, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" FontFamily="Cascadia Code, Consolas" FontSize="12" FlowDirection="LeftToRight" BorderThickness="0" />
+                                <Button Content="{Binding [Cancel], Source={x:Static services:LocalizationService.Instance}}" Command="{Binding CancelCommand}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,5,8,0" Padding="8,4" />
+                            </Grid>
+                        </TabItem>
+                        <TabItem Header="{Binding [SerialMonitor], Source={x:Static services:LocalizationService.Instance}}">
+                            <Grid Margin="8">
+                                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                                <StackPanel Orientation="Horizontal" Grid.Row="0" FlowDirection="LeftToRight" Margin="0,0,0,6">
+                                    <TextBlock Text="{Binding [Baud], Source={x:Static services:LocalizationService.Instance}}" VerticalAlignment="Center" Margin="0,0,4,0" />
+                                    <ComboBox Width="105" ItemsSource="{Binding BaudRates}" SelectedItem="{Binding SelectedBaud}" />
+                                    <Button Content="{Binding [Connect], Source={x:Static services:LocalizationService.Instance}}" Command="{Binding ConnectSerialCommand}" />
+                                    <Button Content="{Binding [Disconnect], Source={x:Static services:LocalizationService.Instance}}" Command="{Binding DisconnectSerialCommand}" />
+                                    <CheckBox Content="{Binding [Timestamp], Source={x:Static services:LocalizationService.Instance}}" IsChecked="{Binding SerialTimestamp}" VerticalAlignment="Center" Margin="10,0" Foreground="{DynamicResource PrimaryText}" />
+                                    <CheckBox Content="{Binding [AutoScroll], Source={x:Static services:LocalizationService.Instance}}" IsChecked="{Binding SerialAutoScroll}" VerticalAlignment="Center" Margin="5,0" Foreground="{DynamicResource PrimaryText}" />
+                                    <Button Content="{Binding [Clear], Source={x:Static services:LocalizationService.Instance}}" Command="{Binding ClearSerialCommand}" />
+                                </StackPanel>
+                                <TextBox x:Name="SerialOutput" Grid.Row="1" Text="{Binding SerialText, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" FontFamily="Cascadia Code, Consolas" FontSize="12" FlowDirection="LeftToRight" TextChanged="SerialOutput_TextChanged" />
+                                <DockPanel Grid.Row="2" Margin="0,6,0,0" FlowDirection="LeftToRight">
+                                    <Button Content="{Binding [Send], Source={x:Static services:LocalizationService.Instance}}" Command="{Binding SendSerialCommand}" DockPanel.Dock="Right" />
+                                    <TextBox Text="{Binding SerialSendText, UpdateSourceTrigger=PropertyChanged}" ToolTip="Text to send to board" />
+                                </DockPanel>
+                            </Grid>
+                        </TabItem>
+                        <TabItem Header="{Binding [Diagnostics], Source={x:Static services:LocalizationService.Instance}}">
+                            <StackPanel Margin="12">
+                                <TextBlock Text="{Binding [DiagnosticsHint], Source={x:Static services:LocalizationService.Instance}}" Foreground="{DynamicResource SecondaryText}" Margin="0,0,0,8" />
+                                <TextBlock Text="Arduino CLI" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding ArduinoCliPath}" FlowDirection="LeftToRight" />
+                                <TextBlock Text="Serial ports" FontWeight="SemiBold" Margin="0,8,0,0" />
+                                <TextBlock Text="{Binding Ports.Count, StringFormat={}{0} detected}" />
+                            </StackPanel>
+                        </TabItem>
+                    </TabControl>
+                </Border>
+            </Grid>
+        </Grid>
+        <!-- Status bar -->
+        <Border Grid.Row="2" Background="{DynamicResource PanelBackground}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="10,3">
+            <DockPanel>
+                <TextBlock Text="{Binding StatusText}" Foreground="{DynamicResource SecondaryText}" />
+                <TextBlock DockPanel.Dock="Right" Text="MikroIDE 1.0.3  •  Windows x64" Foreground="{DynamicResource SecondaryText}" FlowDirection="LeftToRight" />
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>
